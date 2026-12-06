@@ -30,7 +30,7 @@ jobs:
       - run: npm run test:e2e
       - run: npm run lhci
       - if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-report-static
           path: playwright-report
@@ -68,7 +68,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test --project=desktop
       - if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-report-cms
           path: playwright-report
