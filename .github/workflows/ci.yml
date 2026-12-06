@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  NEXT_TELEMETRY_DISABLED: 1
+  NEXT_PUBLIC_SITE_URL: http://localhost:3000
+
+jobs:
+  static-site:
+    name: Build & test (built-in catalog)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - run: npm run lhci
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-static
+          path: playwright-report
+
+  cms:
+    name: Build & test with Payload CMS + PostgreSQL
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: expo
+          POSTGRES_PASSWORD: expo
+          POSTGRES_DB: expo
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U expo" --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URI: postgres://expo:expo@localhost:5432/expo
+      PAYLOAD_SECRET: ci-secret-0123456789abcdef
+      PREVIEW_SECRET: ci-preview
+      SEED_ADMIN_EMAIL: admin@example.com
+      SEED_ADMIN_PASSWORD: Ci-Admin-Pass-123!
+      CMS_E2E: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --no-audit --no-fund
+      - run: npm run generate:importmap
+      - run: npm run seed
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test --project=desktop
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-cms
+          path: playwright-report
+
+  security:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm install --no-audit --no-fund
+      - run: npm audit --omit=dev --audit-level=high

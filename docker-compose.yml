@@ -1,0 +1,44 @@
+# Full stack: website + Payload CMS + PostgreSQL.
+#   docker compose up -d --build
+# Seed the catalog once from a machine with Node (DB port is published on 5432):
+#   DATABASE_URI=postgres://expo:<password>@localhost:5432/expo PAYLOAD_SECRET=<same secret> npm run seed
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: expo
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-expo-change-me}
+      POSTGRES_DB: expo
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U expo"]
+      interval: 5s
+      retries: 10
+
+  web:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-http://localhost:3000}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URI: postgres://expo:${POSTGRES_PASSWORD:-expo-change-me}@db:5432/expo
+      PAYLOAD_SECRET: ${PAYLOAD_SECRET:-replace-with-a-long-random-secret}
+    ports:
+      - "3000:3000"
+    volumes:
+      - media:/app/media
+
+volumes:
+  pgdata:
+  media:
