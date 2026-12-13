@@ -24,7 +24,7 @@
     "@payloadcms/next": "3.94.2",
     "@payloadcms/plugin-import-export": "3.94.2",
     "@payloadcms/plugin-redirects": "3.94.2",
-    "@payloadcms/plugin-seo": "3.94.2",
+    "@payloadcms/plugin-seo": "3.95.0",
     "@payloadcms/richtext-lexical": "3.94.2",
     "@payloadcms/storage-vercel-blob": "3.94.2",
     "@payloadcms/ui": "3.94.2",
