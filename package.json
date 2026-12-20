@@ -25,7 +25,7 @@
     "@payloadcms/plugin-import-export": "3.94.2",
     "@payloadcms/plugin-redirects": "3.94.2",
     "@payloadcms/plugin-seo": "3.94.2",
-    "@payloadcms/richtext-lexical": "3.94.2",
+    "@payloadcms/richtext-lexical": "3.97.0",
     "@payloadcms/storage-vercel-blob": "3.94.2",
     "@payloadcms/ui": "3.94.2",
     "@react-pdf/renderer": "4.9.2",
